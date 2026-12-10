@@ -1,0 +1,240 @@
+<title>Prix de caisse</title>
+<meta name="claude:search" content="Carnet de prix pour caissier d'épicerie : on enregistre le prix des produits qui n'ont pas d'étiquette, puis on les retrouve en tapant le nom ou le code PLU. Chaque produit s'affiche comme une étiquette de tablette jaune avec un gros prix, au morceau, au kilo ou à la livre. Recherche, ajout, modification et suppression.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday : un outil de caisse, vite lu entre deux clients
+   IDEA les étiquettes de tablette d'épicerie : bande jaune, gros prix noir
+   PICTURE la grille d'étiquettes elle-même, prix énormes, qui se filtre pendant qu'on tape
+   COLOUR blanc, encre noire, jaune étiquette #ffd200, rouge prix #d4211b ; nuit #121212
+   TYPE Barlow Condensed 700 pour les prix et le titre + Barlow
+   LAYOUT barre de recherche collée en haut, puis la grille d'étiquettes ; le formulaire s'ouvre au-dessus de la grille */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#5d5d5d,#a5a5a5);--line:light-dark(#dcdcdc,#2e2e2e);--tag:light-dark(#fff,#1d1d1d);--yel:#ffd200;--red:light-dark(#d4211b,#ff5a4f);--soft:light-dark(#fff8d1,#2a2610)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+.pad{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+.top{background:var(--yel);color:#111;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:18px}
+.top .in{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between}
+h1{font:700 clamp(38px,6vw,56px)/1 'Barlow Condensed',sans-serif;letter-spacing:-.01em;margin:0;text-transform:uppercase}
+.count{font-weight:600;font-size:15px}
+.mode{font-size:13px;margin:4px 0 0}
+.search{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--bg);padding-block:12px;border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+.search .in{display:flex;gap:10px}
+#q{flex:1;font:500 20px Barlow,sans-serif;padding:12px 16px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink);min-height:54px}
+#q:focus{outline:3px solid var(--yel);outline-offset:1px}
+.btn{font:600 16px Barlow,sans-serif;border:2px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:10px;padding:0 18px;min-height:54px;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:none;color:var(--ink)}
+.btn.danger{background:none;color:var(--red);border-color:var(--red)}
+.btn:active{transform:translateY(1px)}
+main{padding-block:18px 60px}
+.sort{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;color:var(--mute);font-size:14px}
+.sort button{font:inherit;background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:36px}
+.sort button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.tag{all:unset;box-sizing:border-box;display:grid;grid-template-rows:auto 1fr auto;background:var(--tag);border:1px solid var(--line);border-radius:6px;overflow:hidden;cursor:pointer;min-height:168px;box-shadow:0 1px 0 var(--line)}
+.tag:hover,.tag:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+.band{background:var(--yel);color:#111;padding:8px 12px;font-weight:600;font-size:17px;line-height:1.2;display:flex;justify-content:space-between;gap:10px}
+.band span:first-child{overflow-wrap:anywhere}
+.band .plu{font:600 15px 'Barlow Condensed',sans-serif;white-space:nowrap;opacity:.8}
+.price{padding:6px 12px 0;display:flex;align-items:baseline;gap:2px;font-family:'Barlow Condensed',sans-serif;color:var(--red);white-space:nowrap}
+.price .d{font-size:26px;font-weight:700;align-self:flex-start;margin-top:12px}
+.price .n{font-size:64px;font-weight:700;line-height:1}
+.price .c{font-size:30px;font-weight:700;align-self:flex-start;margin-top:10px}
+.price .u{font-size:20px;font-weight:600;color:var(--ink);margin-left:6px}
+.foot{padding:4px 12px 10px;font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between}
+.foot b{font-weight:600;color:var(--ink)}
+.panel{background:var(--soft);border:2px solid var(--ink);border-radius:12px;padding:16px;margin-bottom:18px}
+.panel h2{font:700 26px/1 'Barlow Condensed',sans-serif;margin:0 0 12px;text-transform:uppercase}
+.fields{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px}
+label{display:grid;gap:4px;font-size:14px;font-weight:500}
+.fields input,.fields select{font:16px Barlow,sans-serif;padding:10px 12px;border:1px solid var(--mute);border-radius:8px;background:var(--bg);color:var(--ink);min-height:46px;width:100%}
+.fields input:focus,.fields select:focus{outline:3px solid var(--yel);outline-offset:0}
+.wide{grid-column:1/-1}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.actions .sp{flex:1}
+.msg{font-size:14px;color:var(--red);margin:10px 0 0;font-weight:500}
+.msg:empty{display:none}
+.empty{border:2px dashed var(--line);border-radius:12px;padding:28px 20px;text-align:center;color:var(--mute)}
+.empty strong{display:block;color:var(--ink);font:700 26px 'Barlow Condensed',sans-serif;text-transform:uppercase;margin-bottom:6px}
+.empty .btn{margin-top:14px}
+.demo{display:inline-grid;grid-template-rows:auto auto;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:16px auto 0;text-align:left;min-width:220px}
+@media(max-width:700px){.fields{grid-template-columns:1fr 1fr}.fields .name{grid-column:1/-1}.search .btn{padding:0 14px}.price .n{font-size:54px}}
+</style>
+
+<header class="top pad">
+  <div class="in">
+    <div>
+      <h1>Prix de caisse</h1>
+      <p class="mode" id="mode">Connexion…</p>
+    </div>
+    <span class="count" id="count"></span>
+  </div>
+</header>
+
+<div class="search pad">
+  <form class="in" id="sf">
+    <input id="q" type="search" placeholder="Nom ou code PLU…" aria-label="Chercher un produit" enterkeyhint="search">
+    <button class="btn" type="button" id="new">+ Ajouter</button>
+  </form>
+</div>
+
+<main class="pad">
+  <div class="in">
+    <form class="panel" id="ed" hidden>
+      <h2 id="edt">Nouveau produit</h2>
+      <div class="fields">
+        <label class="name">Produit<input id="f-name" required placeholder="ex. Mangue Ataulfo"></label>
+        <label>Prix ($)<input id="f-price" inputmode="decimal" required placeholder="1,49"></label>
+        <label>Vendu<select id="f-unit"><option value="ch">au morceau</option><option value="kg">au kilo</option><option value="lb">à la livre</option><option value="100g">aux 100 g</option></select></label>
+        <label>Code PLU / UPC<input id="f-code" inputmode="numeric" placeholder="4959"></label>
+        <label class="wide">Note (format, marque, rayon…)<input id="f-note" placeholder="ex. format 1,89 L, rayon 7"></label>
+      </div>
+      <p class="msg" id="msg"></p>
+      <div class="actions">
+        <button class="btn" type="submit" id="save">Enregistrer</button>
+        <button class="btn ghost" type="button" id="cancel">Annuler</button>
+        <span class="sp"></span>
+        <button class="btn danger" type="button" id="del" hidden>Supprimer</button>
+      </div>
+    </form>
+
+    <div class="sort" id="sortbar" hidden>
+      Trier :
+      <button type="button" data-sort="recent" aria-pressed="true">Récents</button>
+      <button type="button" data-sort="az" aria-pressed="false">A à Z</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div id="empty"></div>
+  </div>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+let items=[],mode='wait',col=null,editing=null,sort='recent',loaded=false;
+try{sort=localStorage.getItem('prix-sort')||'recent'}catch(e){}
+
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
+const UNITS={ch:'',kg:'/kg',lb:'/lb','100g':'/100 g'};
+const money=c=>(c/100).toFixed(2).replace('.',',')+' $';
+function parsePrice(s){const v=String(s).replace(/\s|\$/g,'').replace(',','.');if(!/^\d+(\.\d{1,2})?$/.test(v))return null;return Math.round(parseFloat(v)*100)}
+function ago(t){
+  if(!t)return'';const d=new Date(t),now=new Date();
+  const days=Math.round((new Date(now.getFullYear(),now.getMonth(),now.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
+  return days<=0?"aujourd'hui":days===1?'hier':days<31?'il y a '+days+' jours':d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'});
+}
+
+function tagEl(it){
+  const b=document.createElement('button');b.type='button';b.className='tag';
+  const band=document.createElement('div');band.className='band';
+  const nm=document.createElement('span');nm.textContent=it.name;band.append(nm);
+  if(it.code){const p=document.createElement('span');p.className='plu';p.textContent=it.code;band.append(p)}
+  const pr=document.createElement('div');pr.className='price';
+  const c=it.cents|0,dol=Math.floor(c/100),cen=String(c%100).padStart(2,'0');
+  [['d','$'],['n',String(dol)],['c',cen],['u',UNITS[it.unit]||'']].forEach(([k,t])=>{if(!t)return;const s=document.createElement('span');s.className=k;s.textContent=t;pr.append(s)});
+  if(dol===0){pr.querySelector('.d').remove();pr.querySelector('.n').textContent=cen+'¢';pr.querySelector('.c').remove()}
+  const f=document.createElement('div');f.className='foot';
+  const left=document.createElement('span');
+  if(it.unit==='kg')left.textContent='= '+money(Math.round(c/2.20462))+'/lb';
+  else if(it.unit==='lb')left.textContent='= '+money(Math.round(c*2.20462))+'/kg';
+  if(it.note){const n=document.createElement('b');n.textContent=it.note;f.append(n)}
+  if(left.textContent)f.append(left);
+  const when=document.createElement('span');when.textContent=ago(it.updated);f.append(when);
+  b.append(band,pr,f);
+  b.addEventListener('click',()=>openEd(it));
+  return b;
+}
+
+function render(){
+  const q=norm($('#q').value);
+  let list=items.slice();
+  if(q)list=list.filter(it=>(norm(it.name)+' '+norm(it.code)+' '+norm(it.note)).includes(q));
+  list.sort(sort==='az'?(a,b)=>norm(a.name).localeCompare(norm(b.name),'fr'):(a,b)=>(b.updated||0)-(a.updated||0));
+  if(q)list.sort((a,b)=>(norm(b.name).startsWith(q)||norm(b.code)===q)-(norm(a.name).startsWith(q)||norm(a.code)===q));
+  const g=$('#grid');g.replaceChildren(...list.map(tagEl));
+  $('#count').textContent=loaded?items.length+(items.length>1?' produits':' produit'):'';
+  $('#sortbar').hidden=items.length<2;
+  document.querySelectorAll('[data-sort]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sort===sort));
+  const e=$('#empty');e.replaceChildren();
+  if(!loaded){e.innerHTML='<div class="empty">Chargement des prix…</div>';return}
+  if(!list.length){
+    const d=document.createElement('div');d.className='empty';
+    const s=document.createElement('strong');const p=document.createElement('p');p.style.margin='0';
+    const btn=document.createElement('button');btn.type='button';btn.className='btn';
+    if(q){s.textContent='Pas encore enregistré';p.textContent='Aucun produit ne correspond à « '+$('#q').value+' ».';btn.textContent='Ajouter « '+$('#q').value.trim()+' »';btn.onclick=()=>{const v=$('#q').value.trim();openEd(null,/^\d+$/.test(v)?{code:v}:{name:v})}}
+    else{s.textContent='Aucun prix pour l\'instant';p.textContent='Chaque fois que vous allez vérifier un prix, notez-le ici. La prochaine fois, tapez le nom ou le code et le prix apparaît.';btn.textContent='+ Ajouter le premier produit';btn.onclick=()=>openEd(null)}
+    d.append(s,p,btn);e.append(d);
+  }
+}
+
+function openEd(it,pre){
+  editing=it;const p=it||pre||{};
+  $('#edt').textContent=it?'Modifier le prix':'Nouveau produit';
+  $('#f-name').value=p.name||'';$('#f-code').value=p.code||'';$('#f-note').value=p.note||'';$('#f-unit').value=p.unit||'ch';
+  $('#f-price').value=it?(it.cents/100).toFixed(2).replace('.',','):'';
+  $('#del').hidden=!it;$('#del').textContent='Supprimer';$('#del').dataset.armed='';
+  $('#msg').textContent='';$('#ed').hidden=false;
+  $('#ed').scrollIntoView({behavior:'smooth',block:'start'});
+  (it||(pre&&pre.name)?$('#f-price'):$('#f-name')).focus({preventScroll:true});
+}
+function closeEd(){$('#ed').hidden=true;editing=null}
+
+// ---- stockage : base en ligne si disponible, sinon cet appareil ----
+const LS='prix-caisse-items';
+function lsLoad(){try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){return[]}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify(items));return true}catch(e){return false}}
+async function put(it){
+  if(mode==='db'){await col.doc(it.id).set({name:it.name,code:it.code,note:it.note,unit:it.unit,cents:it.cents,updated:it.updated})}
+  else{const i=items.findIndex(x=>x.id===it.id);if(i<0)items.push(it);else items[i]=it;if(!lsSave())throw{message:'stockage indisponible'};render()}
+}
+async function remove(id){
+  if(mode==='db')await col.doc(id).delete();
+  else{items=items.filter(x=>x.id!==id);lsSave();render()}
+}
+function localMode(why){
+  if(mode!=='wait')return;mode='local';items=lsLoad();loaded=true;
+  $('#mode').textContent=why||'Enregistré sur cet appareil seulement.';render();
+}
+
+$('#ed').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const name=$('#f-name').value.trim(),cents=parsePrice($('#f-price').value);
+  if(!name){$('#msg').textContent='Écrivez le nom du produit.';return}
+  if(cents===null){$('#msg').textContent='Prix invalide : écrivez par exemple 3,99';return}
+  const it={id:editing?editing.id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,cents,unit:$('#f-unit').value,code:$('#f-code').value.trim(),note:$('#f-note').value.trim(),updated:Date.now()};
+  $('#save').disabled=true;
+  try{await put(it);closeEd();$('#q').value='';render()}
+  catch(err){$('#msg').textContent='Pas enregistré : '+(err&&err.code==='permission_denied'?'vous n\'avez pas le droit de modifier cette liste.':(err&&err.message)||'réessayez.')}
+  $('#save').disabled=false;
+});
+$('#del').addEventListener('click',async()=>{
+  const b=$('#del');
+  if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Confirmer la suppression';return}
+  try{await remove(editing.id);closeEd()}catch(err){$('#msg').textContent='Pas supprimé : '+((err&&err.message)||'réessayez.')}
+});
+$('#cancel').addEventListener('click',closeEd);
+$('#new').addEventListener('click',()=>{const v=$('#q').value.trim();openEd(null,v?(/^\d+$/.test(v)?{code:v}:{name:v}):null)});
+$('#q').addEventListener('input',render);
+$('#sf').addEventListener('submit',e=>e.preventDefault());
+document.querySelectorAll('[data-sort]').forEach(b=>b.addEventListener('click',()=>{sort=b.dataset.sort;try{localStorage.setItem('prix-sort',sort)}catch(e){}render()}));
+
+render();
+const giveUp=setTimeout(()=>localMode('Pas de connexion à la liste en ligne : enregistré sur cet appareil seulement.'),12000);
+(window.claude&&window.claude.use?window.claude.use('db'):Promise.resolve(null)).then(db=>{
+  if(mode!=='wait')return;
+  if(!db){clearTimeout(giveUp);localMode();return}
+  mode='db';col=db.collection('produits');
+  $('#mode').textContent='Liste en ligne : la même sur tous vos appareils.';
+  col.onSnapshot(snap=>{
+    clearTimeout(giveUp);
+    items=snap.docs.filter(d=>d.exists).map(d=>Object.assign({id:d.id},d.data()));
+    loaded=true;render();
+  },err=>{clearTimeout(giveUp);loaded=true;$('#mode').textContent='Erreur de chargement ('+((err&&err.code)||'inconnue')+'). Rechargez la page.';render()});
+}).catch(()=>{clearTimeout(giveUp);localMode()});
+}
+</script>

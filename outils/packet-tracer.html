@@ -1,0 +1,440 @@
+<title>Commandes Packet Tracer</title>
+<meta name="claude:search" content="Générateur de commandes Cisco IOS pour configurer un routeur ou un switch dans Packet Tracer. On remplit le nom, les mots de passe, les interfaces, les VLAN, le DHCP, le routage (statique, OSPF, RIP) et le NAT, et la page écrit toutes les commandes à copier dans le CLI. Formulaire à gauche, terminal noir à droite qui se met à jour en direct.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an outil de labo, précis et dense
+   IDEA la console d'un équipement Cisco : on remplit, le terminal écrit la config
+   PICTURE le terminal noir, grand, qui se remplit ligne par ligne en direct
+   COLOUR aluminium #e9eaec, encre noire, pointeur orange #ff4f00 ; nuit #141517
+   TYPE Geist 500/600 + Geist Mono pour les commandes
+   LAYOUT portable : formulaire 46 % à gauche, terminal collant à droite ; téléphone : titre, formulaire, terminal, barre « Copier » collée en bas */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#111,#ececec);--mute:light-dark(#5b5e63,#9a9da3);--panel:light-dark(#f7f7f8,#1c1e21);--line:light-dark(#c9cbcf,#33363b);--acc:#ff4f00;--term:#0c0d0e;--tink:#e6e6e6;--bad:light-dark(#c4320a,#ff8a5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1320px;margin:0 auto;padding-block:clamp(20px,3vw,40px) 90px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;margin-bottom:22px}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:600}
+h1 b{color:var(--acc);font-weight:600}
+.lede{margin:8px 0 0;color:var(--mute);max-width:56ch}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;gap:4px}
+.seg button{font:inherit;font-weight:500;border:0;background:none;color:var(--ink);padding:10px 18px;border-radius:7px;cursor:pointer;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);gap:22px;align-items:start}
+form{display:grid;gap:14px}
+fieldset{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:14px 16px 16px;margin:0}
+legend{font-weight:600;padding:0 6px;font-size:16px}
+.hint{color:var(--mute);font-size:13px;margin:2px 0 10px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+input,select{font:16px Geist,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;min-height:42px}
+input:focus,select:focus{outline:2px solid var(--acc);outline-offset:-1px;border-color:transparent}
+input.err{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink);min-height:36px}
+.chk input{width:20px;height:20px;min-height:0;accent-color:var(--acc)}
+.list{display:grid;gap:10px}
+.item{display:flex;flex-wrap:wrap;gap:8px;align-items:end;padding-bottom:10px;border-bottom:1px dashed var(--line)}
+.item label{flex:1 1 104px}
+.del{flex:none}
+.del{width:40px;height:42px;border:1px solid var(--line);background:none;border-radius:8px;color:var(--mute);font-size:20px;cursor:pointer}
+.del:hover{color:var(--bad);border-color:var(--bad)}
+.add{justify-self:start;font:inherit;font-weight:500;background:none;border:1px dashed var(--ink);color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer;min-height:40px}
+.add:hover{border-style:solid}
+.out{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);background:var(--term);color:var(--tink);border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px #000}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-bottom:1px solid #26292d;font:13px 'Geist Mono',monospace;color:#9da1a6}
+.bar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--acc);flex:none}
+.copy{font:500 14px Geist,sans-serif;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;min-height:40px;white-space:nowrap}
+.copy:active{transform:translateY(1px)}
+pre{margin:0;padding:14px 16px 18px;font:13.5px/1.6 'Geist Mono',ui-monospace,monospace;max-height:calc(100svh - 150px);overflow:auto;white-space:pre}
+pre .c{color:#ff8a52}
+pre .m{color:#7e8389}
+.warn{margin:0;padding:10px 16px;background:#2a1a12;color:#ffb48f;font-size:13px;border-top:1px solid #3a2418}
+.warn:empty{display:none}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+.presets button{font:inherit;font-size:14px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer}
+.presets button:hover{border-color:var(--ink)}
+.tip{color:var(--mute);font-size:13px;margin:12px 2px 0}
+.mob{display:none}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.out{position:static}pre{max-height:none}.mob{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;gap:10px;align-items:center;background:var(--term);color:#ccc;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));font-size:14px}.mob span{flex:1}.mob a{color:#fff}}
+</style>
+
+<div class="wrap">
+<header>
+  <div>
+    <h1>Commandes <b>Packet Tracer</b></h1>
+    <p class="lede">Remplissez ce que votre labo demande. Les commandes Cisco s'écrivent à droite, prêtes à coller dans l'onglet CLI de l'appareil.</p>
+  </div>
+  <div class="seg" role="group" aria-label="Type d'appareil">
+    <button type="button" data-type="routeur">Routeur</button>
+    <button type="button" data-type="switch">Switch</button>
+  </div>
+</header>
+
+<div class="grid">
+<form id="f" autocomplete="off">
+  <div class="presets">
+    <button type="button" data-preset="routeur">Exemple routeur</button>
+    <button type="button" data-preset="switch">Exemple switch</button>
+    <button type="button" data-preset="vide">Tout effacer</button>
+  </div>
+
+  <fieldset>
+    <legend>Base et sécurité</legend>
+    <div class="row">
+      <label>Nom (hostname)<input id="host" data-k="host"></label>
+      <label>Enable secret<input id="enable" data-k="enable"></label>
+      <label>Mot de passe console<input id="con" data-k="con"></label>
+      <label>Mot de passe VTY (telnet)<input id="vty" data-k="vty"></label>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label>Bannière MOTD<input id="banner" data-k="banner" placeholder="Accès autorisé seulement"></label>
+    </div>
+    <div class="row" style="margin-top:6px">
+      <label class="chk"><input type="checkbox" id="encrypt" data-k="encrypt">service password-encryption</label>
+      <label class="chk"><input type="checkbox" id="nolookup" data-k="nolookup">no ip domain-lookup</label>
+      <label class="chk"><input type="checkbox" id="ssh" data-k="ssh">Activer SSH</label>
+    </div>
+    <div class="row" data-show="ssh" style="margin-top:8px">
+      <label>Nom de domaine<input id="domain" data-k="domain"></label>
+      <label>Utilisateur<input id="user" data-k="user"></label>
+      <label>Mot de passe utilisateur<input id="userpw" data-k="userpw"></label>
+    </div>
+  </fieldset>
+
+  <fieldset data-for="routeur">
+    <legend>Interfaces</legend>
+    <p class="hint">Masque : 255.255.255.0 ou /24. Fréquence d'horloge seulement sur le côté DCE d'un lien série (ex. 64000).</p>
+    <div class="list" data-list="ifs"></div>
+  </fieldset>
+
+  <fieldset data-for="routeur">
+    <legend>Sous-interfaces (router-on-a-stick)</legend>
+    <div class="list" data-list="subs"></div>
+  </fieldset>
+
+  <fieldset data-for="routeur">
+    <legend>DHCP</legend>
+    <p class="hint">Le réseau du pool est calculé à partir de la passerelle et du masque.</p>
+    <div class="list" data-list="dhcp"></div>
+  </fieldset>
+
+  <fieldset data-for="routeur">
+    <legend>Routage</legend>
+    <div class="row">
+      <label>Route par défaut : next-hop ou interface<input id="defrt" data-k="defrt" placeholder="ex. 10.0.0.2"></label>
+    </div>
+    <p class="hint" style="margin-top:12px">Routes statiques</p>
+    <div class="list" data-list="routes"></div>
+    <div class="row" style="margin-top:12px">
+      <label class="chk"><input type="checkbox" id="ospf" data-k="ospf">OSPF</label>
+      <label class="chk"><input type="checkbox" id="rip" data-k="rip">RIP v2</label>
+    </div>
+    <div class="row" data-show="ospf" style="margin-top:6px">
+      <label>Processus<input id="ospfpid" data-k="ospfpid"></label>
+      <label>Router-ID<input id="ospfrid" data-k="ospfrid" placeholder="1.1.1.1"></label>
+      <label>Zone (area)<input id="ospfarea" data-k="ospfarea"></label>
+    </div>
+    <p class="hint" data-show="ospf" style="margin-top:8px">Les réseaux de toutes les interfaces et sous-interfaces sont annoncés, avec le masque générique calculé.</p>
+  </fieldset>
+
+  <fieldset data-for="routeur">
+    <legend>NAT (PAT / overload)</legend>
+    <label class="chk"><input type="checkbox" id="nat" data-k="nat">Activer le NAT</label>
+    <div class="row" data-show="nat" style="margin-top:6px">
+      <label>Interface intérieure (LAN)<input id="natin" data-k="natin" placeholder="g0/0"></label>
+      <label>Interface extérieure (Internet)<input id="natout" data-k="natout" placeholder="g0/1"></label>
+    </div>
+  </fieldset>
+
+  <fieldset data-for="switch">
+    <legend>VLAN</legend>
+    <div class="list" data-list="vlans"></div>
+  </fieldset>
+
+  <fieldset data-for="switch">
+    <legend>Ports access</legend>
+    <p class="hint">Ports : fa0/1 ou une plage comme fa0/1 - 10.</p>
+    <div class="list" data-list="access"></div>
+    <label class="chk" style="margin-top:8px"><input type="checkbox" id="psec" data-k="psec">Port-security (max 2, sticky, shutdown)</label>
+  </fieldset>
+
+  <fieldset data-for="switch">
+    <legend>Ports trunk</legend>
+    <div class="list" data-list="trunks"></div>
+  </fieldset>
+
+  <fieldset data-for="switch">
+    <legend>Gestion et ports inutilisés</legend>
+    <div class="row">
+      <label>VLAN de gestion<input id="svivlan" data-k="svivlan" placeholder="99"></label>
+      <label>IP du switch<input id="sviip" data-k="sviip"></label>
+      <label>Masque<input id="svimask" data-k="svimask"></label>
+      <label>Passerelle par défaut<input id="svigw" data-k="svigw"></label>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label>Ports à fermer (shutdown)<input id="unused" data-k="unused" placeholder="fa0/20 - 24"></label>
+    </div>
+  </fieldset>
+</form>
+
+<section class="out" id="out" aria-label="Commandes générées">
+  <div class="bar"><i class="dot"></i><span id="title">R1# configuration</span><button type="button" class="copy" id="copy">Copier</button></div>
+  <pre id="cmd"></pre>
+  <p class="warn" id="warn"></p>
+</section>
+</div>
+<p class="tip">Dans Packet Tracer : cliquez l'appareil, onglet CLI, appuyez sur Entrée, puis collez (clic droit &gt; Coller ou Ctrl+V). Les lignes qui commencent par ! sont des commentaires, IOS les ignore.</p>
+</div>
+<div class="mob"><span id="mcount">0 lignes</span><a href="#out">Voir</a><button type="button" class="copy" id="copy2">Copier</button></div>
+
+<script>
+{
+const LISTS={
+  ifs:{add:'Ajouter une interface',blank:{n:'',ip:'',mask:'',desc:'',clock:''},f:[['n','Interface','g0/0'],['ip','Adresse IP','192.168.1.1','ip'],['mask','Masque','255.255.255.0','mask'],['desc','Description',''],['clock','Clock rate','']]},
+  subs:{add:'Ajouter une sous-interface',blank:{p:'g0/0',v:'',ip:'',mask:''},f:[['p','Interface physique','g0/0'],['v','VLAN','10'],['ip','Adresse IP','192.168.10.1','ip'],['mask','Masque','/24','mask']]},
+  dhcp:{add:'Ajouter un pool',blank:{name:'',gw:'',mask:'',dns:'',ex:''},f:[['name','Nom du pool','LAN'],['gw','Passerelle','192.168.1.1','ip'],['mask','Masque','/24','mask'],['dns','DNS','8.8.8.8','ip?'],['ex','Exclure jusqu\'à','192.168.1.10','ip?']]},
+  routes:{add:'Ajouter une route',blank:{net:'',mask:'',nh:''},f:[['net','Réseau','192.168.2.0','ip'],['mask','Masque','/24','mask'],['nh','Next-hop ou interface','10.0.0.2']]},
+  vlans:{add:'Ajouter un VLAN',blank:{id:'',name:''},f:[['id','Numéro','10'],['name','Nom','ADMIN']]},
+  access:{add:'Ajouter des ports',blank:{r:'',v:''},f:[['r','Ports','fa0/1 - 10'],['v','VLAN','10']]},
+  trunks:{add:'Ajouter un trunk',blank:{r:'',allowed:'',native:''},f:[['r','Port(s)','g0/1'],['allowed','VLAN permis','10,20,99'],['native','VLAN natif','99']]}
+};
+const PRESETS={
+  routeur:{type:'routeur',host:'R1',enable:'class',con:'cisco',vty:'cisco',banner:'Acces autorise seulement',encrypt:true,nolookup:true,ssh:false,domain:'labo.local',user:'admin',userpw:'Admin123',
+    ifs:[{n:'g0/0',ip:'192.168.1.1',mask:'255.255.255.0',desc:'LAN',clock:''},{n:'s0/0/0',ip:'10.0.0.1',mask:'/30',desc:'Lien vers R2',clock:'64000'}],
+    subs:[],dhcp:[{name:'LAN',gw:'192.168.1.1',mask:'/24',dns:'8.8.8.8',ex:'192.168.1.10'}],routes:[],defrt:'',ospf:true,ospfpid:'1',ospfrid:'1.1.1.1',ospfarea:'0',rip:false,nat:false,natin:'g0/0',natout:'s0/0/0',
+    vlans:[],access:[],trunks:[],psec:false,svivlan:'',sviip:'',svimask:'',svigw:'',unused:''},
+  switch:{type:'switch',host:'S1',enable:'class',con:'cisco',vty:'cisco',banner:'Acces autorise seulement',encrypt:true,nolookup:true,ssh:false,domain:'labo.local',user:'admin',userpw:'Admin123',
+    ifs:[],subs:[],dhcp:[],routes:[],defrt:'',ospf:false,ospfpid:'1',ospfrid:'',ospfarea:'0',rip:false,nat:false,natin:'',natout:'',
+    vlans:[{id:'10',name:'ADMIN'},{id:'20',name:'ETUDIANTS'},{id:'99',name:'GESTION'}],
+    access:[{r:'fa0/1 - 10',v:'10'},{r:'fa0/11 - 20',v:'20'}],trunks:[{r:'g0/1',allowed:'10,20,99',native:'99'}],psec:false,
+    svivlan:'99',sviip:'192.168.99.2',svimask:'/24',svigw:'192.168.99.1',unused:'fa0/21 - 24'}
+};
+PRESETS.vide=Object.assign(JSON.parse(JSON.stringify(PRESETS.routeur)),{host:'',enable:'',con:'',vty:'',banner:'',ifs:[{n:'',ip:'',mask:'',desc:'',clock:''}],dhcp:[],ospf:false,ospfrid:''});
+
+let st;
+try{st=JSON.parse(localStorage.getItem('pt-cmd')||'null')}catch(e){st=null}
+if(!st||!st.type)st=JSON.parse(JSON.stringify(PRESETS.routeur));
+for(const k in LISTS)if(!Array.isArray(st[k]))st[k]=[];
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const isIP=s=>/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.test(s)&&s.split('.').every(n=>+n<=255);
+const toInt=ip=>ip.split('.').reduce((a,n)=>a*256+(+n),0);
+const toIP=n=>[24,16,8,0].map(b=>Math.floor(n/2**b)%256).join('.');
+function mask(m){
+  m=String(m||'').trim();
+  const c=m.match(/^\/?(\d{1,2})$/);
+  if(c){const b=+c[1];if(b>32)return null;return toIP(b?(2**32-2**(32-b)):0)}
+  if(!isIP(m))return null;
+  const n=toInt(m),inv=2**32-1-n;
+  return ((inv+1)&inv)===0?m:null;
+}
+const wild=m=>toIP(2**32-1-toInt(m));
+const netOf=(ip,m)=>{const a=toInt(ip),b=toInt(m);let r=0;for(let i=31;i>=0;i--){const p=2**i;if(Math.floor(a/p)%2&&Math.floor(b/p)%2)r+=p}return toIP(r)};
+const classful=ip=>{const f=+ip.split('.')[0],o=ip.split('.');return f<128?o[0]+'.0.0.0':f<192?o[0]+'.'+o[1]+'.0.0':o[0]+'.'+o[1]+'.'+o[2]+'.0'};
+const ifn=s=>String(s||'').trim().replace(/\s*-\s*/,' - ');
+
+function renderLists(){
+  $$('[data-list]').forEach(box=>{
+    const k=box.dataset.list,L=LISTS[k];
+    box.innerHTML=st[k].map((row,i)=>`<div class="item">${L.f.map(([fk,lab,ph])=>`<label>${lab}<input id="${k}-${i}-${fk}" data-list="${k}" data-i="${i}" data-f="${fk}" placeholder="${esc(ph)}" value="${esc(row[fk]||'')}"></label>`).join('')}<button type="button" class="del" data-del="${k}" data-i="${i}" aria-label="Retirer">×</button></div>`).join('')+`<button type="button" class="add" data-addto="${k}">+ ${L.add}</button>`;
+  });
+}
+function fill(){
+  $$('#f [data-k]').forEach(el=>{const v=st[el.dataset.k];if(el.type==='checkbox')el.checked=!!v;else el.value=v??''});
+  renderLists();
+}
+function vis(){
+  $$('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===st.type));
+  $$('[data-for]').forEach(el=>el.hidden=el.dataset.for!==st.type);
+  $$('[data-show]').forEach(el=>el.hidden=!st[el.dataset.show]);
+}
+
+function gen(){
+  const L=[],W=[],R=st.type==='routeur';
+  const sec=t=>L.push({c:'! --- '+t+' ---'});
+  const add=(s,ind)=>L.push({t:(ind?' ':'')+s});
+  const chkIP=(v,where,opt)=>{if(!v)return opt?'':null;if(!isIP(v)){W.push(where+' : adresse « '+v+' » invalide');return null}return v};
+  const chkM=(v,where)=>{if(!v){W.push(where+' : masque manquant');return null}const m=mask(v);if(!m)W.push(where+' : masque « '+v+' » invalide');return m};
+  // marquer les champs invalides
+  $$('#f input').forEach(el=>{
+    let t='';const f=el.dataset.f,lk=el.dataset.list;
+    if(lk){t=(LISTS[lk].f.find(x=>x[0]===f)||[])[3]||''}
+    else if(['sviip','svigw','ospfrid'].includes(el.dataset.k))t='ip?';else if(el.dataset.k==='svimask')t='mask?';
+    const v=el.value.trim();
+    el.classList.toggle('err',!!v&&((t.startsWith('ip')&&!isIP(v))||(t.startsWith('mask')&&!mask(v))));
+  });
+
+  add('enable');add('configure terminal');
+  sec('Base');
+  if(st.host)add('hostname '+st.host.replace(/\s+/g,'-'));
+  if(st.nolookup)add('no ip domain-lookup');
+  if(st.enable)add('enable secret '+st.enable);
+  if(st.encrypt)add('service password-encryption');
+  if(st.banner)add('banner motd #'+st.banner.replace(/#/g,'')+'#');
+  if(st.con){add('line console 0');add('password '+st.con,1);add('login',1);add('logging synchronous',1);add('exit',1)}
+  const vty=R?'line vty 0 4':'line vty 0 15';
+  if(st.ssh){
+    sec('SSH');
+    if(!st.host)W.push('SSH : il faut un hostname');
+    if(!st.domain)W.push('SSH : il faut un nom de domaine');
+    if(!st.user||!st.userpw)W.push('SSH : il faut un utilisateur et son mot de passe');
+    if(st.domain)add('ip domain-name '+st.domain);
+    if(st.user&&st.userpw)add('username '+st.user+' secret '+st.userpw);
+    add('crypto key generate rsa general-keys modulus 1024');
+    add('ip ssh version 2');
+    add(vty);add('login local',1);add('transport input ssh',1);add('exit',1);
+  }else if(st.vty){add(vty);add('password '+st.vty,1);add('login',1);add('exit',1)}
+
+  const nets=[];
+  if(R){
+    const ifs=st.ifs.filter(x=>x.n||x.ip);
+    if(ifs.length)sec('Interfaces');
+    ifs.forEach(x=>{
+      const n=ifn(x.n)||'?';if(!x.n)W.push('Interface sans nom');
+      add('interface '+n);
+      if(x.desc)add('description '+x.desc,1);
+      const ip=chkIP(x.ip,n),m=x.ip?chkM(x.mask,n):null;
+      if(ip&&m){add('ip address '+ip+' '+m,1);nets.push([ip,m,n])}
+      if(st.nat&&ifn(st.natin)===n)add('ip nat inside',1);
+      if(st.nat&&ifn(st.natout)===n)add('ip nat outside',1);
+      if(x.clock)add('clock rate '+x.clock,1);
+      add('no shutdown',1);add('exit',1);
+    });
+    const subs=st.subs.filter(x=>x.v||x.ip);
+    if(subs.length)sec('Sous-interfaces');
+    const parents=[...new Set(subs.map(x=>ifn(x.p)))].filter(p=>!ifs.some(i=>ifn(i.n)===p));
+    parents.forEach(p=>{add('interface '+p);add('no shutdown',1);add('exit',1)});
+    subs.forEach(x=>{
+      const n=ifn(x.p)+'.'+x.v;
+      add('interface '+n);add('encapsulation dot1Q '+x.v,1);
+      const ip=chkIP(x.ip,n),m=x.ip?chkM(x.mask,n):null;
+      if(ip&&m){add('ip address '+ip+' '+m,1);nets.push([ip,m,n])}
+      if(st.nat&&ifn(st.natin)===n)add('ip nat inside',1);
+      add('exit',1);
+    });
+    const pools=st.dhcp.filter(x=>x.name||x.gw);
+    if(pools.length)sec('DHCP');
+    pools.forEach(x=>{
+      const w='Pool '+(x.name||'?'),gw=chkIP(x.gw,w),m=chkM(x.mask,w);
+      if(!gw||!m)return;
+      const net=netOf(gw,m);
+      if(x.ex&&chkIP(x.ex,w+' (exclusion)'))add('ip dhcp excluded-address '+toIP(toInt(net)+1)+' '+x.ex);
+      else add('ip dhcp excluded-address '+gw);
+      add('ip dhcp pool '+(x.name||'LAN').replace(/\s+/g,'_'));
+      add('network '+net+' '+m,1);add('default-router '+gw,1);
+      if(x.dns&&chkIP(x.dns,w+' (DNS)'))add('dns-server '+x.dns,1);
+      add('exit',1);
+    });
+    const rts=st.routes.filter(x=>x.net);
+    if(rts.length||st.defrt)sec('Routes statiques');
+    rts.forEach(x=>{const w='Route '+x.net,n=chkIP(x.net,w),m=chkM(x.mask,w);if(!x.nh)W.push(w+' : next-hop manquant');if(n&&m&&x.nh)add('ip route '+netOf(n,m)+' '+m+' '+x.nh)});
+    if(st.defrt)add('ip route 0.0.0.0 0.0.0.0 '+st.defrt);
+    if(st.ospf){
+      sec('OSPF');add('router ospf '+(st.ospfpid||'1'));
+      if(st.ospfrid&&chkIP(st.ospfrid,'Router-ID'))add('router-id '+st.ospfrid,1);
+      [...new Set(nets.map(([ip,m])=>netOf(ip,m)+' '+wild(m)))].forEach(s=>add('network '+s+' area '+(st.ospfarea||'0'),1));
+      if(!nets.length)W.push('OSPF : aucune interface avec une adresse');
+      if(st.defrt)add('default-information originate',1);
+      add('exit',1);
+    }
+    if(st.rip){
+      sec('RIP');add('router rip');add('version 2',1);add('no auto-summary',1);
+      [...new Set(nets.map(([ip])=>classful(ip)))].forEach(s=>add('network '+s,1));
+      if(st.defrt)add('default-information originate',1);
+      add('exit',1);
+    }
+    if(st.nat){
+      sec('NAT');
+      const inn=ifn(st.natin),outn=ifn(st.natout),src=nets.find(x=>x[2]===inn);
+      if(!src)W.push('NAT : l\'interface intérieure « '+(inn||'?')+' » doit être dans la liste avec une adresse');
+      if(!outn||!nets.some(x=>x[2]===outn))W.push('NAT : l\'interface extérieure « '+(outn||'?')+' » doit être dans la liste avec une adresse');
+      if(src){add('access-list 1 permit '+netOf(src[0],src[1])+' '+wild(src[1]));add('ip nat inside source list 1 interface '+outn+' overload')}
+    }
+  }else{
+    const vl=st.vlans.filter(x=>x.id);
+    if(vl.length)sec('VLAN');
+    vl.forEach(x=>{add('vlan '+x.id);if(x.name)add('name '+x.name.replace(/\s+/g,'_'),1);add('exit',1)});
+    const ac=st.access.filter(x=>x.r);
+    if(ac.length)sec('Ports access');
+    ac.forEach(x=>{
+      const r=ifn(x.r);add((/ - /.test(r)?'interface range ':'interface ')+r);
+      add('switchport mode access',1);if(x.v)add('switchport access vlan '+x.v,1);
+      if(st.psec){add('switchport port-security',1);add('switchport port-security maximum 2',1);add('switchport port-security mac-address sticky',1);add('switchport port-security violation shutdown',1)}
+      add('exit',1);
+      if(x.v&&!vl.some(v=>v.id===x.v))W.push('Le VLAN '+x.v+' est utilisé sur '+r+' mais n\'est pas créé');
+    });
+    const tr=st.trunks.filter(x=>x.r);
+    if(tr.length)sec('Trunks');
+    tr.forEach(x=>{
+      const r=ifn(x.r);add((/ - /.test(r)?'interface range ':'interface ')+r);
+      add('switchport mode trunk',1);
+      if(x.native)add('switchport trunk native vlan '+x.native,1);
+      if(x.allowed)add('switchport trunk allowed vlan '+x.allowed.replace(/\s/g,''),1);
+      add('exit',1);
+    });
+    if(st.svivlan||st.sviip){
+      sec('Gestion');
+      add('interface vlan '+(st.svivlan||'1'));
+      const ip=chkIP(st.sviip,'IP du switch'),m=st.sviip?chkM(st.svimask,'IP du switch'):null;
+      if(ip&&m)add('ip address '+ip+' '+m,1);
+      add('no shutdown',1);add('exit',1);
+      if(st.svigw&&chkIP(st.svigw,'Passerelle'))add('ip default-gateway '+st.svigw);
+    }
+    if(st.unused){sec('Ports inutilisés');const r=ifn(st.unused);add((/ - /.test(r)?'interface range ':'interface ')+r);add('shutdown',1);add('exit',1)}
+  }
+  sec('Sauvegarde');add('end');add('write memory');
+  return {L,W};
+}
+
+function draw(){
+  const {L,W}=gen();
+  $('#cmd').innerHTML=L.map(x=>x.c?`<span class="c">${esc(x.c)}</span>`:esc(x.t)).join('\n');
+  $('#warn').textContent=W.length?'À vérifier : '+W.join(' · '):'';
+  const n=L.filter(x=>x.t).length;
+  $('#title').textContent=(st.host||(st.type==='routeur'?'Router':'Switch'))+'(config)# · '+n+' commandes';
+  $('#mcount').textContent=n+' commandes';
+  try{localStorage.setItem('pt-cmd',JSON.stringify(st))}catch(e){}
+}
+const text=()=>gen().L.map(x=>x.c||x.t).join('\n')+'\n';
+async function copy(btn){
+  try{await navigator.clipboard.writeText(text());btn.textContent='Copié ✓'}
+  catch(e){const r=document.createRange();r.selectNodeContents($('#cmd'));const s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Sélectionné : Ctrl+C'}
+  setTimeout(()=>btn.textContent='Copier',1800);
+}
+
+const f=$('#f');
+f.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.dataset.list){st[el.dataset.list][+el.dataset.i][el.dataset.f]=el.value}
+  else if(el.dataset.k){st[el.dataset.k]=el.type==='checkbox'?el.checked:el.value;vis()}
+  draw();
+});
+f.addEventListener('submit',e=>e.preventDefault());
+f.addEventListener('click',e=>{
+  const a=e.target.closest('[data-addto]'),d=e.target.closest('[data-del]'),p=e.target.closest('[data-preset]');
+  if(a){const k=a.dataset.addto;st[k].push({...LISTS[k].blank});renderLists();draw();const ins=$$(`input[data-list="${k}"][data-i="${st[k].length-1}"]`);ins[0]&&ins[0].focus()}
+  if(d){st[d.dataset.del].splice(+d.dataset.i,1);renderLists();draw()}
+  if(p){const t=st.type;st=JSON.parse(JSON.stringify(PRESETS[p.dataset.preset]));if(p.dataset.preset==='vide'){st.type=t;if(t==='switch'){st.host='';st.vlans=[{id:'',name:''}];st.access=[];st.trunks=[];st.svivlan='';st.sviip='';st.svimask='';st.svigw='';st.unused=''}}fill();vis();draw()}
+});
+$$('.seg button').forEach(b=>b.addEventListener('click',()=>{
+  if(st.type===b.dataset.type)return;
+  // Chaque type garde ses propres champs ; s'ils sont vides, on part de l'exemple.
+  const t=b.dataset.type,fresh=PRESETS[t];
+  const own=t==='switch'?['vlans','access','trunks','psec','svivlan','sviip','svimask','svigw','unused']:['ifs','subs','dhcp','routes','defrt','ospf','ospfpid','ospfrid','ospfarea','rip','nat','natin','natout'];
+  const blank=t==='switch'?!st.vlans.some(x=>x.id)&&!st.access.some(x=>x.r)&&!st.sviip:!st.ifs.some(x=>x.ip||x.n)&&!st.dhcp.length;
+  if(blank)own.forEach(k=>st[k]=JSON.parse(JSON.stringify(fresh[k])));
+  st.type=t;
+  if(/^(R|S)\d*$/.test(st.host||''))st.host=(b.dataset.type==='routeur'?'R':'S')+(st.host.slice(1)||'1');
+  fill();vis();draw();
+}));
+$('#copy').addEventListener('click',e=>copy(e.currentTarget));
+$('#copy2').addEventListener('click',e=>copy(e.currentTarget));
+fill();vis();draw();
+}
+</script>
