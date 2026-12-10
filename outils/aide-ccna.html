@@ -1,0 +1,704 @@
+<title>Aide CCNA terrain</title>
+<meta name="claude:search" content="Aide-mémoire Cisco CCNA pour le terrain : on tape un protocole ou un problème (VLAN, trunk, OSPF, DHCP, NAT, ACL, STP, EtherChannel, HSRP, IPv6, SSH, pas de ping, port err-disabled) et la fiche donne les commandes de configuration, les commandes show pour vérifier et les causes probables avec leur correctif. Comprend un calculateur de sous-réseau IPv4 et VLSM. Ressemble à une fiche de référence ou une antisèche de technicien réseau.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work : fiche de technicien, dense et sûre
+   IDEA le classeur de dépannage qu'on garde dans la salle des serveurs : on cherche, la fiche s'ouvre
+   PICTURE la barre de recherche et les fiches elles-mêmes, avec le calculateur de sous-réseau à côté
+   COLOUR aluminium #e9eaec, encre noire, pointeur orange #ff4f00, console noire ; nuit #141517
+   TYPE Geist 600 + Geist Mono pour les commandes
+   LAYOUT portable : titre, recherche et problèmes à gauche, calculateur à droite ; dessous, les fiches par thème. Téléphone : tout en une colonne, calculateur replié */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#111,#ececec);--mute:light-dark(#575a5f,#9ea1a7);--panel:light-dark(#f8f8f9,#1c1e21);--line:light-dark(#c9cbcf,#33363b);--acc:#ff4f00;--accink:light-dark(#c63a00,#ff8a52);--term:#0c0d0e;--tink:#e6e6e6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-block:clamp(20px,3vw,40px) 60px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.first{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start;margin-bottom:26px}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:600}
+.lede{margin:10px 0 18px;color:var(--mute);max-width:58ch}
+.lede a{color:var(--accink)}
+#q{width:100%;font:500 19px Geist,sans-serif;padding:14px 16px;border:2px solid var(--ink);border-radius:12px;background:var(--panel);color:var(--ink);min-height:56px}
+#q:focus{outline:3px solid var(--acc);outline-offset:1px}
+.lab{font-size:14px;color:var(--mute);margin:16px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font:inherit;font-size:14px;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 13px;cursor:pointer;min-height:38px}
+.chips button:hover{border-color:var(--ink)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.calc{background:var(--term);color:var(--tink);border-radius:14px;padding:16px 18px 18px}
+.calc summary{font-weight:600;font-size:17px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px}
+.calc summary::after{content:"+";color:var(--acc)}
+.calc[open] summary::after{content:"−"}
+.calc label{display:grid;gap:4px;font-size:13px;color:#a7abb0;margin-top:12px}
+.calc input,.calc textarea{font:16px 'Geist Mono',monospace;background:#1b1d20;color:#fff;border:1px solid #33373c;border-radius:8px;padding:10px 12px;width:100%}
+.calc input:focus,.calc textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.res{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin-top:12px;font:14px/1.5 'Geist Mono',monospace}
+.res dt{color:#8f9399}
+.res dd{margin:0;color:#fff;overflow-wrap:anywhere}
+.res dd.big{color:#ff8a52}
+.tabs{display:flex;gap:6px;margin-top:12px}
+.tabs button{font:500 14px Geist,sans-serif;background:none;border:1px solid #3a3e43;color:#cfd2d6;border-radius:8px;padding:7px 12px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.vt{width:100%;border-collapse:collapse;margin-top:12px;font:13px 'Geist Mono',monospace}
+.vt th{text-align:left;color:#8f9399;font-weight:400;padding:4px 6px;border-bottom:1px solid #33373c}
+.vt td{padding:5px 6px;border-bottom:1px solid #222528;white-space:nowrap}
+.err{color:#ff8a52;font-size:14px;margin:10px 0 0}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;position:sticky;top:env(safe-area-inset-top,0px);z-index:3;background:var(--bg);padding-block:10px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:4}
+h2{font-size:24px;letter-spacing:-.01em;margin:26px 0 10px;font-weight:600}
+.cards{display:grid;gap:10px}
+details.card{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+details.card[open]{border-color:var(--ink)}
+details.card>summary{cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;list-style:none}
+details.card>summary::-webkit-details-marker{display:none}
+.st{font-weight:600;font-size:17px}
+.sc{font-size:13px;color:var(--accink);white-space:nowrap;align-self:center}
+.sd{grid-column:1/-1;color:var(--mute);font-size:14px}
+.body{padding:0 16px 16px;display:grid;gap:14px}
+.body p{margin:0;max-width:75ch}
+.body h3{font-size:14px;font-weight:600;margin:0 0 6px;color:var(--mute)}
+.code{position:relative;background:var(--term);border-radius:10px}
+.code pre{margin:0;padding:12px 14px;color:var(--tink);font:13.5px/1.6 'Geist Mono',ui-monospace,monospace;overflow-x:auto;white-space:pre}
+.code pre .c{color:#ff8a52}
+.cp{position:absolute;top:8px;right:8px;font:500 13px Geist,sans-serif;background:#2a2d31;color:#fff;border:0;border-radius:6px;padding:6px 10px;cursor:pointer}
+.cp:hover{background:var(--acc)}
+.pb{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.pb li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.pb b{font-weight:600}
+.pb code,.body p code,td code{font:14px 'Geist Mono',monospace;background:color-mix(in srgb,var(--ink) 8%,transparent);padding:1px 5px;border-radius:4px}
+.tbl{overflow-x:auto}
+.tbl table{border-collapse:collapse;width:100%;font-size:14px}
+.tbl th{text-align:left;font-weight:600;padding:6px 8px;border-bottom:2px solid var(--ink)}
+.tbl td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.none{padding:24px;border:2px dashed var(--line);border-radius:12px;color:var(--mute)}
+@media(max-width:860px){.first{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.pb li{grid-template-columns:minmax(0,1fr);gap:2px}.code pre{font-size:12.5px}}
+</style>
+
+<div class="wrap">
+<section class="first">
+  <div>
+    <h1>Aide CCNA terrain</h1>
+    <p class="lede">Tapez un protocole, une commande ou un problème. Chaque fiche donne les commandes pour configurer, les <code>show</code> pour vérifier et quoi corriger quand ça ne marche pas. Pour écrire une config complète d'un coup : <a href="https://claude.ai/artifact/KBw1wpf2tpsmuDEfkAJoJz">générateur Packet Tracer</a>.</p>
+    <input id="q" type="search" placeholder="ex. ospf voisin, trunk, 169.254, err-disabled…" aria-label="Chercher" autocomplete="off">
+    <p class="lab">Problèmes fréquents</p>
+    <div class="chips" id="sym"></div>
+  </div>
+  <details class="calc" id="calc" open>
+    <summary>Calculateur de sous-réseau</summary>
+    <div class="tabs"><button type="button" data-tab="ip" aria-pressed="true">Une adresse</button><button type="button" data-tab="vlsm" aria-pressed="false">VLSM</button></div>
+    <div id="t-ip">
+      <label>Adresse et masque<input id="cip" value="192.168.10.77/26" spellcheck="false" placeholder="192.168.10.77/26 ou 192.168.10.77 255.255.255.192"></label>
+      <dl class="res" id="cres"></dl>
+    </div>
+    <div id="t-vlsm" hidden>
+      <label>Réseau de départ<input id="vnet" value="192.168.1.0/24" spellcheck="false"></label>
+      <label>Hôtes par réseau (nom:hôtes, un par ligne)<textarea id="vneed" rows="4" spellcheck="false">Admin:50
+Etudiants:100
+Serveurs:12
+Lien R1-R2:2</textarea></label>
+      <div class="tbl"><table class="vt" id="vres"></table></div>
+      <p class="err" id="verr"></p>
+    </div>
+  </details>
+</section>
+
+<nav class="cats" id="cats" aria-label="Thèmes"></nav>
+<div id="list"></div>
+</div>
+
+<script>
+{
+const CATS=['Dépannage','Base','Adressage','Switching','Routage','Services','Sécurité','Théorie'];
+// d = description, cfg = configurer, ver = vérifier, pb = [problème, solution]
+const F=[
+{id:'methode',c:'Dépannage',t:'Méthode de dépannage',k:'diagnostic depanner panne marche pas probleme couche osi bottom up',
+d:'Partir du bas (couche 1) et monter. Une commande par couche, dans cet ordre, règle la plupart des pannes de labo.',
+ver:`show ip interface brief        ! 1. interfaces up/up et bonnes IP ?
+show interfaces g0/0           ! 2. erreurs, duplex, vitesse
+show vlan brief                ! 3. (switch) port dans le bon VLAN ?
+show interfaces trunk          ! 3. (switch) trunk actif, VLAN permis ?
+show ip route                  ! 4. route vers le réseau de destination ?
+show ip protocols              ! 4. protocole de routage annonce les bons réseaux ?
+show access-lists              ! 5. une ACL bloque ?
+ping 192.168.20.10             ! test
+traceroute 192.168.20.10       ! où ça s'arrête ?
+! Sur le PC : ipconfig /all, ping, tracert, arp -a, nslookup`,
+pb:[['Le ping marche d\'un côté seulement','Il manque la route de retour sur l\'autre routeur (ou la passerelle du PC distant).'],['Le premier ping échoue puis ça passe','Normal : le premier paquet attend la résolution ARP.'],['traceroute s\'arrête à un routeur','Ce routeur n\'a pas de route vers la suite, ou une ACL bloque.']]},
+{id:'ping',c:'Dépannage',t:'Pas de ping entre deux PC',k:'ping marche pas timeout request timed out destination host unreachable pc passerelle gateway',
+d:'Vérifier dans cet ordre, du PC vers le réseau.',
+pb:[['Le PC n\'a pas d\'adresse ou a 169.254.x.x','Pas de DHCP : voir la fiche « Pas d\'adresse DHCP », ou configurer l\'IP en statique.'],['Le PC ne pinge pas sa passerelle','Mauvais masque ou passerelle sur le PC, port du switch dans le mauvais VLAN, interface du routeur en shutdown.'],['Passerelle OK, PC distant non','Il manque une route (<code>show ip route</code>), ou le PC distant a une mauvaise passerelle.'],['Même réseau, même switch, pas de ping','Les deux ports ne sont pas dans le même VLAN (<code>show vlan brief</code>), ou pare-feu du PC.'],['« Destination host unreachable »','Le routeur ou le PC n\'a aucune route : ajouter la route ou la passerelle.'],['« Request timed out »','Le paquet part mais rien ne revient : route de retour manquante ou ACL.']]},
+{id:'etat',c:'Dépannage',t:'État des interfaces (up/down)',k:'interface down administratively down up down protocol line status shutdown cable',
+d:'<code>show ip interface brief</code> donne deux colonnes : Status (couche 1) et Protocol (couche 2).',
+tbl:[['Status / Protocol','Cause','Correctif'],['up / up','Tout va bien',''],['administratively down / down','Interface éteinte','<code>no shutdown</code>'],['down / down','Câble absent ou mauvais, voisin éteint','Vérifier le câble et l\'autre bout'],['up / down','Problème couche 2','Série : <code>clock rate</code> côté DCE, même encapsulation des deux côtés'],['err-disabled','Port-security, BPDU guard','Voir la fiche « Port err-disabled »']]},
+{id:'errdis',c:'Dépannage',t:'Port err-disabled',k:'err-disabled errdisable port security violation bpdu guard shutdown orange',
+d:'Le switch a fermé le port pour sécurité (port-security, BPDU guard, boucle).',
+cfg:`interface fa0/1
+ shutdown
+ no shutdown              ! remet le port en marche
+ exit
+! Remise en marche automatique (optionnel) :
+errdisable recovery cause psecure-violation
+errdisable recovery interval 300`,
+ver:`show interfaces status err-disabled
+show port-security interface fa0/1
+show port-security address`,
+pb:[['Revient en err-disabled tout de suite','La cause est encore là : enlever l\'appareil non autorisé, ou <code>clear port-security sticky interface fa0/1</code>.']]},
+{id:'nodhcp',c:'Dépannage',t:'Pas d\'adresse DHCP (169.254.x.x)',k:'dhcp 169.254 apipa pas d adresse ip renew release helper',
+d:'Une adresse en 169.254 veut dire que le PC n\'a reçu aucune réponse DHCP.',
+ver:`show ip dhcp pool
+show ip dhcp binding
+show ip dhcp conflict
+show running-config | include helper
+! PC : ipconfig /release puis ipconfig /renew`,
+pb:[['Le serveur DHCP est sur un autre réseau','<code>ip helper-address</code> manque sur l\'interface du routeur côté PC.'],['Pool créé mais rien','Le <code>network</code> du pool ne correspond pas au réseau de l\'interface, ou la passerelle est exclue mais pas le reste.'],['DHCP snooping activé','Le port vers le serveur n\'est pas <code>ip dhcp snooping trust</code>.'],['Le PC est dans le mauvais VLAN','<code>show vlan brief</code> : le port doit être dans le VLAN du pool.']]},
+{id:'lent',c:'Dépannage',t:'Lenteur, erreurs CRC, collisions',k:'crc collisions late duplex mismatch lent lenteur speed vitesse erreurs',
+d:'Des erreurs CRC ou des late collisions indiquent presque toujours un mauvais duplex ou un câble abîmé.',
+cfg:`interface fa0/1
+ duplex full
+ speed 100
+ mdix auto`,
+ver:`show interfaces fa0/1          ! input errors, CRC, collisions, duplex
+show interfaces status`,
+pb:[['Un côté full, l\'autre half','Mettre les deux côtés pareils, ou les deux en auto.'],['CRC qui monte sans duplex en cause','Changer le câble.']]},
+
+{id:'modes',c:'Base',t:'Modes IOS et raccourcis',k:'mode enable configure terminal prompt raccourci tab ? ctrl do exit end',
+d:'<code>R1&gt;</code> utilisateur, <code>R1#</code> privilégié, <code>R1(config)#</code> global, <code>R1(config-if)#</code> interface, <code>R1(config-line)#</code> ligne, <code>R1(config-router)#</code> routage.',
+cfg:`enable                  ! > vers #
+configure terminal      ! # vers (config)#
+interface g0/0          ! vers (config-if)#
+exit                    ! remonte d'un niveau
+end                     ! (ou Ctrl+Z) retour direct à #
+do show ip int brief    ! lancer un show sans quitter le mode config
+no shutdown             ! "no" annule une commande`,
+pb:[['% Invalid input detected','Mauvais mode ou faute de frappe. Utilisez ? et Tab.'],['« Translating... » bloqué','Faute de frappe prise pour un nom : Ctrl+Shift+6, puis <code>no ip domain-lookup</code>.'],['Les messages coupent ce que je tape','<code>logging synchronous</code> sous <code>line console 0</code>.']]},
+{id:'base',c:'Base',t:'Configuration de base',k:'hostname enable secret password console vty banner motd service password encryption save',
+d:'À faire sur chaque routeur et switch.',
+cfg:`hostname R1
+no ip domain-lookup
+enable secret class
+service password-encryption
+banner motd #Acces autorise seulement#
+line console 0
+ password cisco
+ login
+ logging synchronous
+ exec-timeout 5 0
+ exit
+line vty 0 4              ! switch : line vty 0 15
+ password cisco
+ login
+ exit
+security passwords min-length 8
+login block-for 120 attempts 3 within 60
+end
+copy running-config startup-config`,
+ver:`show running-config
+show startup-config
+show version`},
+{id:'ssh',c:'Base',t:'SSH',k:'ssh telnet crypto key rsa username login local transport input vty domain',
+d:'SSH chiffre l\'accès à distance. Il faut un hostname et un nom de domaine avant de générer les clés.',
+cfg:`hostname R1
+ip domain-name labo.local
+username admin privilege 15 secret Admin123
+crypto key generate rsa general-keys modulus 2048
+ip ssh version 2
+line vty 0 4
+ login local
+ transport input ssh
+ exit`,
+ver:`show ip ssh
+show ssh
+! Depuis le PC : ssh -l admin 192.168.1.1`,
+pb:[['« Please define a hostname/domain-name »','Configurer <code>hostname</code> et <code>ip domain-name</code> avant les clés.'],['Connexion refusée','<code>transport input ssh</code> et <code>login local</code> sous les lignes VTY ; l\'utilisateur existe ?'],['SSH version 1 seulement','Clé trop petite : regénérer avec <code>modulus 1024</code> ou plus.']]},
+{id:'mgmt',c:'Base',t:'Gestion à distance d\'un switch (SVI)',k:'switch ip address interface vlan 1 99 management default gateway gestion svi',
+d:'Un switch de couche 2 a besoin d\'une IP sur un VLAN et d\'une passerelle pour être joint d\'un autre réseau.',
+cfg:`interface vlan 99
+ ip address 192.168.99.2 255.255.255.0
+ no shutdown
+ exit
+ip default-gateway 192.168.99.1`,
+ver:`show ip interface brief
+show running-config interface vlan 99`,
+pb:[['interface vlan 99 en down/down','Aucun port actif dans le VLAN 99 (access ou trunk). Le VLAN doit exister.'],['Joignable localement mais pas d\'ailleurs','<code>ip default-gateway</code> manquant.']]},
+{id:'save',c:'Base',t:'Sauvegarde, reset et mot de passe perdu',k:'copy running startup tftp erase reload reset flash vlan.dat password recovery confreg 0x2142 rommon',
+d:'La running-config est en RAM : elle disparaît au redémarrage si elle n\'est pas copiée.',
+cfg:`copy running-config startup-config
+copy running-config tftp:        ! sauvegarde vers un serveur TFTP
+copy tftp: running-config        ! restauration
+! Remise à zéro
+erase startup-config
+delete flash:vlan.dat            ! switch : efface les VLAN
+reload
+! Mot de passe perdu (routeur) : Ctrl+Pause au démarrage
+! rommon 1> confreg 0x2142
+! rommon 2> reset
+! Puis : enable, copy startup-config running-config,
+! enable secret NOUVEAU, config-register 0x2102,
+! copy running-config startup-config`,
+ver:`show flash:
+show version          ! config register à la fin`},
+{id:'cdp',c:'Base',t:'CDP, LLDP, NTP et Syslog',k:'cdp lldp voisin neighbors ntp heure clock syslog logging niveaux',
+d:'CDP (Cisco) et LLDP (standard) découvrent les voisins. NTP synchronise l\'heure. Syslog centralise les messages (niveaux 0 urgence à 7 debug).',
+cfg:`cdp run                         ! no cdp run pour désactiver
+lldp run
+interface g0/1
+ no cdp enable                  ! sur un port vers l'extérieur
+ exit
+ntp server 10.1.1.1
+service timestamps log datetime msec
+logging host 10.1.1.5
+logging trap warnings           ! envoie les niveaux 0 à 4`,
+ver:`show cdp neighbors detail
+show lldp neighbors
+show clock detail
+show ntp associations
+show ntp status
+show logging`,
+tbl:[['Niveau','Nom'],['0','emergencies'],['1','alerts'],['2','critical'],['3','errors'],['4','warnings'],['5','notifications'],['6','informational'],['7','debugging']]},
+
+{id:'ipv4',c:'Adressage',t:'Adresse IPv4 sur une interface',k:'ip address ipv4 interface masque no shutdown description',
+cfg:`interface g0/0
+ description LAN Admin
+ ip address 192.168.10.1 255.255.255.0
+ no shutdown
+ exit
+interface s0/0/0
+ ip address 10.0.0.1 255.255.255.252
+ clock rate 64000      ! seulement côté DCE
+ no shutdown`,
+ver:`show ip interface brief
+show interfaces description
+show controllers s0/0/0     ! DCE ou DTE ?`,
+pb:[['% 192.168.10.0 overlaps with ...','Deux interfaces du même routeur ne peuvent pas être dans le même réseau.'],['Bad mask','L\'adresse est l\'adresse réseau ou broadcast de ce masque : utiliser le calculateur.']]},
+{id:'ipv6',c:'Adressage',t:'IPv6 sur une interface',k:'ipv6 address unicast-routing link-local fe80 eui-64 gua 2001 db8',
+d:'Sans <code>ipv6 unicast-routing</code>, le routeur ne route pas IPv6 et n\'envoie pas de RA.',
+cfg:`ipv6 unicast-routing
+interface g0/0
+ ipv6 address 2001:db8:acad:1::1/64
+ ipv6 address fe80::1 link-local
+ no shutdown
+ exit
+interface g0/1
+ ipv6 address 2001:db8:acad:2::/64 eui-64`,
+ver:`show ipv6 interface brief
+show ipv6 route
+show ipv6 neighbors
+ping ipv6 2001:db8:acad:2::10`,
+tbl:[['Type','Préfixe','Exemple'],['Monodiffusion globale (GUA)','2000::/3','2001:db8:acad:1::1'],['Lien local (LLA)','FE80::/10','fe80::1'],['Locale unique (ULA)','FC00::/7','fd00::1'],['Multidiffusion','FF00::/8','ff02::1 tous les nœuds, ff02::2 tous les routeurs'],['Bouclage','::1/128',''],['Non spécifiée','::/128','']]},
+{id:'ipv6comp',c:'Adressage',t:'Écrire une adresse IPv6 courte',k:'ipv6 compression zeros abreger raccourcir ::',
+d:'Règle 1 : enlever les zéros au début de chaque groupe. Règle 2 : remplacer une seule suite de groupes à zéro par <code>::</code>, une seule fois dans l\'adresse.',
+tbl:[['Complète','Courte'],['2001:0db8:0000:0000:0000:0000:0000:0001','2001:db8::1'],['fe80:0000:0000:0000:0a00:27ff:fe00:0001','fe80::a00:27ff:fe00:1'],['2001:0db8:0000:00a0:0000:0000:0000:0010','2001:db8:0:a0::10']]},
+{id:'subnet',c:'Adressage',t:'Sous-réseaux : repères rapides',k:'subnet sous reseau masque cidr hotes calcul vlsm magic nombre magique',
+d:'Nombre d\'hôtes = 2<sup>bits hôte</sup> − 2. Le « nombre magique » (256 − dernier octet du masque non 255) donne le pas entre les réseaux. Le calculateur en haut fait le travail.',
+tbl:[['CIDR','Masque','Hôtes','Pas'],['/24','255.255.255.0','254','1 (3e octet)'],['/25','255.255.255.128','126','128'],['/26','255.255.255.192','62','64'],['/27','255.255.255.224','30','32'],['/28','255.255.255.240','14','16'],['/29','255.255.255.248','6','8'],['/30','255.255.255.252','2','4'],['/31','255.255.255.254','2 (lien point à point)','2']]},
+
+{id:'vlan',c:'Switching',t:'VLAN et ports access',k:'vlan access switchport mode access name vlan brief',
+d:'VLAN normaux : 1 à 1005 (dans flash:vlan.dat). Étendus : 1006 à 4094.',
+cfg:`vlan 10
+ name ADMIN
+ exit
+vlan 20
+ name ETUDIANTS
+ exit
+interface range fa0/1 - 10
+ switchport mode access
+ switchport access vlan 10
+ exit
+interface fa0/24
+ switchport mode access
+ switchport access vlan 20
+ switchport voice vlan 150     ! téléphone IP
+ mls qos trust cos`,
+ver:`show vlan brief
+show interfaces fa0/1 switchport`,
+pb:[['Le port n\'apparaît dans aucun VLAN','C\'est un trunk : normal, il n\'apparaît pas dans <code>show vlan brief</code>.'],['Après « no vlan 10 », les ports ne marchent plus','Les ports restent assignés au VLAN supprimé et deviennent inactifs : recréer le VLAN ou les réassigner.']]},
+{id:'trunk',c:'Switching',t:'Trunk 802.1Q et DTP',k:'trunk 802.1q dot1q native vlan allowed dtp dynamic auto desirable nonegotiate',
+d:'Un trunk transporte plusieurs VLAN entre switchs, ou vers un routeur (router-on-a-stick).',
+cfg:`interface g0/1
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,20,99
+ switchport nonegotiate          ! coupe DTP
+ exit
+! Sur un 3560/3650, avant mode trunk :
+! switchport trunk encapsulation dot1q`,
+ver:`show interfaces trunk
+show interfaces g0/1 switchport`,
+pb:[['« %CDP-4-NATIVE_VLAN_MISMATCH »','VLAN natif différent des deux côtés : mettre le même.'],['Un VLAN ne passe pas','Il manque dans <code>allowed vlan</code>, ou il n\'existe pas sur l\'autre switch.'],['Le trunk ne monte pas','Les deux côtés en <code>dynamic auto</code> donnent un port access : mettre au moins un côté en <code>trunk</code>.'],['« Command rejected: ... encapsulation is Auto »','Switch multicouche : ajouter <code>switchport trunk encapsulation dot1q</code>.']]},
+{id:'intervlan',c:'Switching',t:'Routage inter-VLAN',k:'inter vlan router on a stick roas sous interface encapsulation dot1q switch couche 3 ip routing svi no switchport',
+d:'Deux façons : un routeur avec des sous-interfaces sur un trunk, ou un switch de couche 3 avec des SVI.',
+cfg:`! --- Router-on-a-stick (le port du switch est en trunk) ---
+interface g0/0
+ no shutdown
+interface g0/0.10
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+interface g0/0.20
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0
+interface g0/0.99
+ encapsulation dot1Q 99 native
+ ip address 192.168.99.1 255.255.255.0
+! --- Switch de couche 3 ---
+ip routing
+interface vlan 10
+ ip address 192.168.10.1 255.255.255.0
+ no shutdown
+interface g0/1
+ no switchport                     ! port routé vers le routeur
+ ip address 10.0.0.2 255.255.255.252`,
+ver:`show ip interface brief
+show ip route
+show interfaces trunk    ! sur le switch`,
+pb:[['Les sous-interfaces sont down','L\'interface physique est en shutdown : <code>no shutdown</code> sur g0/0.'],['Un VLAN ne joint pas les autres','Mauvais numéro dans <code>encapsulation dot1Q</code>, ou passerelle du PC différente de l\'IP de la sous-interface.'],['Switch L3 ne route pas','<code>ip routing</code> manquant.']]},
+{id:'stp',c:'Switching',t:'Spanning Tree (STP, RSTP)',k:'stp rstp spanning tree root bridge pont racine priority portfast bpdu guard boucle loop pvst',
+d:'STP coupe les boucles. Le pont racine a la plus petite priorité (puis la plus petite MAC). PortFast seulement sur les ports vers des PC.',
+cfg:`spanning-tree mode rapid-pvst
+spanning-tree vlan 10 root primary        ! ou : spanning-tree vlan 10 priority 24576
+spanning-tree vlan 20 root secondary
+interface range fa0/1 - 20
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ exit
+! ou partout d'un coup :
+spanning-tree portfast default
+spanning-tree portfast bpduguard default`,
+ver:`show spanning-tree
+show spanning-tree vlan 10
+show spanning-tree summary`,
+pb:[['Le mauvais switch est racine','Baisser la priorité du bon (<code>root primary</code>). Priorité en multiples de 4096.'],['Port en err-disabled après branchement d\'un switch','BPDU guard a détecté un switch sur un port PortFast : c\'est voulu.'],['Les PC attendent 30 s avant d\'avoir le réseau','Activer PortFast sur les ports d\'accès.']],
+tbl:[['Rôle / état','Signification'],['Root port','Meilleur chemin vers la racine (un par switch non racine)'],['Designated','Port qui transmet sur un segment'],['Alternate / Blocking','Port bloqué pour éviter la boucle']]},
+{id:'ether',c:'Switching',t:'EtherChannel (LACP, PAgP)',k:'etherchannel port channel lacp pagp channel group active passive desirable auto agrégation',
+d:'Regroupe plusieurs liens en un seul. Tous les ports doivent avoir la même vitesse, le même duplex, le même mode et les mêmes VLAN.',
+cfg:`interface range g0/1 - 2
+ shutdown
+ channel-group 1 mode active      ! LACP (active/passive)
+ no shutdown
+ exit
+interface port-channel 1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,99`,
+ver:`show etherchannel summary     ! SU = OK, (P) = dans le groupe
+show etherchannel port-channel
+show interfaces port-channel 1`,
+tbl:[['Côté A','Côté B','Résultat'],['active','active ou passive','Fonctionne (LACP)'],['passive','passive','Ne fonctionne pas'],['desirable','desirable ou auto','Fonctionne (PAgP)'],['auto','auto','Ne fonctionne pas'],['on','on','Fonctionne sans négociation']],
+pb:[['Ports en (s) suspended','Configuration différente entre les ports : vérifier vitesse, duplex, mode trunk, VLAN.']]},
+{id:'mac',c:'Switching',t:'Table MAC et ARP',k:'mac address table arp cam apprentissage clear',
+cfg:`clear mac address-table dynamic
+clear arp-cache`,
+ver:`show mac address-table
+show mac address-table interface fa0/1
+show ip arp                ! routeur
+! PC : arp -a`},
+
+{id:'static',c:'Routage',t:'Routes statiques IPv4 et IPv6',k:'ip route statique static default route par defaut 0.0.0.0 flottante floating distance administrative ipv6 route',
+d:'Une route statique dit au routeur où envoyer un réseau qu\'il ne connaît pas. Il faut une route dans les deux sens.',
+cfg:`ip route 192.168.20.0 255.255.255.0 10.0.0.2          ! next-hop
+ip route 192.168.20.0 255.255.255.0 s0/0/0            ! interface de sortie (série)
+ip route 192.168.20.0 255.255.255.0 g0/1 10.0.0.2     ! entièrement spécifiée
+ip route 0.0.0.0 0.0.0.0 209.165.200.225              ! route par défaut
+ip route 192.168.20.0 255.255.255.0 10.0.1.2 5        ! flottante (secours, AD 5)
+ip route 192.168.20.10 255.255.255.255 10.0.0.2       ! route hôte
+ipv6 route 2001:db8:acad:2::/64 2001:db8:acad:f::2
+ipv6 route ::/0 2001:db8:acad:f::2
+ipv6 route 2001:db8:acad:2::/64 g0/1 fe80::2          ! next-hop LLA : interface obligatoire`,
+ver:`show ip route
+show ip route static
+show ipv6 route static`,
+pb:[['La route n\'apparaît pas','Le next-hop n\'est pas joignable (interface down ou pas dans un réseau connecté).'],['La route flottante est utilisée tout le temps','Sa distance administrative doit être plus grande que celle de la route principale.']]},
+{id:'ospf',c:'Routage',t:'OSPFv2 à zone unique',k:'ospf router ospf voisin neighbor area zone 0 wildcard router-id dr bdr cost cout passive hello dead',
+d:'OSPF trouve seul les routes. Les voisins doivent partager : même zone, même réseau, mêmes timers hello/dead, mêmes types de réseau et router-ID différents.',
+cfg:`router ospf 10
+ router-id 1.1.1.1
+ network 192.168.10.0 0.0.0.255 area 0
+ network 10.0.0.0 0.0.0.3 area 0
+ passive-interface g0/0                  ! LAN : pas de voisin
+ auto-cost reference-bandwidth 1000      ! liens Gigabit
+ default-information originate           ! partage la route par défaut
+ exit
+! ou par interface :
+interface g0/1
+ ip ospf 10 area 0
+ ip ospf cost 10
+ ip ospf priority 255          ! 255 = DR, 0 = jamais DR
+ ip ospf hello-interval 10
+ ip ospf dead-interval 40
+ ip ospf network point-to-point
+! Après un changement de router-id :
+! clear ip ospf process`,
+ver:`show ip ospf neighbor           ! FULL = OK
+show ip protocols
+show ip route ospf
+show ip ospf interface brief
+show ip ospf interface g0/1     ! coût, timers, DR/BDR`,
+pb:[['Aucun voisin','Zone différente, réseaux différents, mauvais masque générique dans <code>network</code>, ou interface passive.'],['Voisin bloqué en EXSTART/EXCHANGE','MTU différente des deux côtés.'],['Voisin bloqué en 2WAY','Normal entre deux DROTHER sur Ethernet.'],['« Duplicate router-id »','Mettre un router-id unique, puis <code>clear ip ospf process</code>.'],['Les hellos ne correspondent pas','Remettre les mêmes <code>hello-interval</code> et <code>dead-interval</code>.'],['Route par défaut pas partagée','<code>default-information originate</code> sur le routeur qui a la route par défaut.']]},
+{id:'table',c:'Routage',t:'Lire la table de routage',k:'table routage show ip route code c l s o distance administrative ad metric',
+d:'Le routeur prend la correspondance la plus longue (le masque le plus précis), puis la plus petite distance administrative, puis la plus petite métrique.',
+tbl:[['Source','Code','Distance admin.'],['Connecté','C','0'],['Local (adresse du routeur)','L','0'],['Statique','S','1'],['EIGRP','D','90'],['OSPF','O','110'],['RIP','R','120'],['Externe EIGRP','D EX','170'],['Route par défaut choisie','*','']]},
+
+{id:'dhcp4',c:'Services',t:'DHCPv4 : serveur, relais, client',k:'dhcp serveur pool excluded address helper relais relay client ip address dhcp',
+d:'Le routeur peut distribuer les adresses. Si le serveur est dans un autre réseau, il faut un relais.',
+cfg:`ip dhcp excluded-address 192.168.10.1 192.168.10.10
+ip dhcp pool ADMIN
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.1
+ dns-server 192.168.20.254
+ domain-name labo.local
+ exit
+! Relais, sur l'interface côté PC :
+interface g0/0
+ ip helper-address 10.1.1.2
+! Client (interface vers le FAI) :
+interface g0/1
+ ip address dhcp`,
+ver:`show ip dhcp pool
+show ip dhcp binding
+show ip dhcp server statistics
+debug ip dhcp server events`,
+pb:[['Voir aussi','La fiche « Pas d\'adresse DHCP » dans Dépannage.']]},
+{id:'dhcp6',c:'Services',t:'IPv6 : SLAAC et DHCPv6',k:'slaac dhcpv6 stateless stateful sans etat avec etat ra managed other config flag ipv6 dhcp pool',
+d:'Le routeur choisit la méthode avec les drapeaux du RA. Sans rien configurer : SLAAC seul.',
+cfg:`ipv6 unicast-routing
+! --- DHCPv6 sans état (adresse SLAAC + DNS par DHCPv6) ---
+ipv6 dhcp pool SANS-ETAT
+ dns-server 2001:db8:acad:1::254
+ domain-name labo.local
+interface g0/1
+ ipv6 nd other-config-flag
+ ipv6 dhcp server SANS-ETAT
+! --- DHCPv6 avec état (tout par DHCPv6) ---
+ipv6 dhcp pool AVEC-ETAT
+ address prefix 2001:db8:acad:1::/64
+ dns-server 2001:db8:acad:1::254
+interface g0/1
+ ipv6 nd managed-config-flag
+ ipv6 nd prefix default no-autoconfig
+ ipv6 dhcp server AVEC-ETAT
+! --- Relais ---
+interface g0/0
+ ipv6 dhcp relay destination 2001:db8:acad:2::2`,
+ver:`show ipv6 dhcp pool
+show ipv6 dhcp binding
+show ipv6 dhcp interface
+! PC : ipconfig /all`,
+tbl:[['Méthode','Drapeau A','Drapeau O','Drapeau M'],['SLAAC seul','1','0','0'],['DHCPv6 sans état','1','1','0'],['DHCPv6 avec état','0','0 ou 1','1']]},
+{id:'hsrp',c:'Services',t:'HSRP (passerelle redondante)',k:'hsrp fhrp standby passerelle redondante virtuelle priority preempt vrrp glbp',
+d:'Deux routeurs partagent une IP virtuelle, qui sert de passerelle aux PC. Le plus prioritaire est actif.',
+cfg:`! R1 (actif)
+interface g0/1
+ ip address 192.168.1.2 255.255.255.0
+ standby version 2
+ standby 1 ip 192.168.1.1
+ standby 1 priority 150
+ standby 1 preempt
+! R2 (attente) : même groupe et même IP virtuelle, priorité 100 par défaut
+interface g0/1
+ ip address 192.168.1.3 255.255.255.0
+ standby version 2
+ standby 1 ip 192.168.1.1`,
+ver:`show standby brief      ! Active / Standby`,
+pb:[['Les deux sont Active','Ils ne se voient pas (VLAN ou câble), ou numéros de groupe différents.'],['R1 ne reprend pas après réparation','<code>standby 1 preempt</code> manquant.'],['Les PC n\'ont pas de redondance','Leur passerelle doit être l\'IP virtuelle (192.168.1.1), pas celle d\'un routeur.']]},
+{id:'nat',c:'Services',t:'NAT et PAT',k:'nat pat overload inside outside statique dynamique pool translations internet',
+d:'Le NAT remplace les adresses privées par des adresses publiques. PAT (overload) en partage une seule.',
+cfg:`interface g0/0
+ ip nat inside
+interface s0/0/1
+ ip nat outside
+ exit
+access-list 1 permit 192.168.0.0 0.0.255.255
+! PAT sur l'adresse de l'interface (le plus courant)
+ip nat inside source list 1 interface s0/0/1 overload
+! NAT statique (serveur joignable de l'extérieur)
+ip nat inside source static 192.168.10.10 209.165.200.226
+! NAT dynamique avec un pool
+ip nat pool PUBLIC 209.165.200.226 209.165.200.240 netmask 255.255.255.224
+ip nat inside source list 1 pool PUBLIC
+! ajouter "overload" à la fin pour faire du PAT avec le pool`,
+ver:`show ip nat translations
+show ip nat statistics
+clear ip nat translation *
+debug ip nat`,
+pb:[['Aucune traduction','<code>ip nat inside</code>/<code>outside</code> inversés ou oubliés, ou l\'ACL ne couvre pas le réseau des PC.'],['Traductions OK mais pas de réponse','Route par défaut vers le FAI manquante.'],['Pool épuisé','Passer en PAT avec <code>overload</code>.']],
+tbl:[['Terme','Sens'],['Inside local','Adresse privée du PC'],['Inside global','Adresse publique qui le représente'],['Outside global','Adresse réelle du serveur distant']]},
+
+{id:'acl',c:'Sécurité',t:'ACL standard et étendues',k:'acl access list access-group standard etendue extended named nommee permit deny wildcard any host eq vty access class',
+d:'Lues de haut en bas, la première correspondance gagne, et il y a un <code>deny any</code> invisible à la fin. Standard : proche de la destination. Étendue : proche de la source. Une ACL par interface, par sens, par protocole.',
+cfg:`! Standard numérotée (1-99) : filtre la source seulement
+access-list 10 permit 192.168.10.0 0.0.0.255
+interface g0/1
+ ip access-group 10 out
+! Standard nommée
+ip access-list standard ADMIN-SEUL
+ permit host 192.168.10.10
+ deny any
+line vty 0 4
+ access-class ADMIN-SEUL in        ! protège SSH/telnet
+! Étendue (100-199) : source, destination, protocole, port
+ip access-list extended WEB
+ permit tcp 192.168.10.0 0.0.0.255 host 192.168.20.10 eq 80
+ permit tcp 192.168.10.0 0.0.0.255 host 192.168.20.10 eq 443
+ deny icmp any 192.168.20.0 0.0.0.255 echo
+ permit ip any any
+interface g0/0
+ ip access-group WEB in
+! Modifier une ligne
+ip access-list extended WEB
+ no 20
+ 15 permit tcp any host 192.168.20.10 eq 22`,
+ver:`show access-lists          ! compteurs de correspondances
+show ip interface g0/0      ! quelle ACL, quel sens`,
+pb:[['Tout est bloqué','Il manque un <code>permit</code> pour le reste : le <code>deny any</code> invisible bloque tout ce qui n\'est pas permis.'],['L\'ACL ne fait rien','Pas appliquée (<code>ip access-group</code>), mauvais sens in/out, ou une ligne plus haute correspond avant.'],['Le masque générique','Inverse du masque : /24 = 0.0.0.255, /26 = 0.0.0.63. <code>host</code> = 0.0.0.0, <code>any</code> = 255.255.255.255.']]},
+{id:'psec',c:'Sécurité',t:'Port-security',k:'port security mac sticky maximum violation shutdown restrict protect',
+cfg:`interface range fa0/1 - 20
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown   ! ou restrict, protect
+ switchport port-security aging time 10`,
+ver:`show port-security
+show port-security interface fa0/1
+show port-security address`,
+tbl:[['Mode de violation','Bloque','Journal + compteur','Ferme le port'],['protect','Oui','Non','Non'],['restrict','Oui','Oui','Non'],['shutdown','Oui','Oui','Oui (err-disabled)']],
+pb:[['« Command rejected: is a dynamic port »','Mettre <code>switchport mode access</code> avant.']]},
+{id:'snoop',c:'Sécurité',t:'DHCP snooping et DAI',k:'dhcp snooping trust dai arp inspection rogue spoofing attaque',
+d:'DHCP snooping bloque les faux serveurs DHCP. DAI (Dynamic ARP Inspection) bloque l\'usurpation ARP grâce à la table de snooping.',
+cfg:`ip dhcp snooping
+ip dhcp snooping vlan 10,20
+no ip dhcp snooping information option
+interface g0/1                     ! vers le vrai serveur ou le routeur
+ ip dhcp snooping trust
+ ip arp inspection trust
+interface range fa0/1 - 20
+ ip dhcp snooping limit rate 6
+ exit
+ip arp inspection vlan 10,20`,
+ver:`show ip dhcp snooping
+show ip dhcp snooping binding
+show ip arp inspection`,
+pb:[['Plus personne n\'a d\'adresse','Le port vers le serveur DHCP n\'est pas <code>trust</code>.']]},
+{id:'durcir',c:'Sécurité',t:'Durcir un switch',k:'securite bonnes pratiques vlan natif inutilise shutdown dtp cdp',
+d:'Les recommandations du cours en une liste.',
+cfg:`! Ports inutilisés : fermés et dans un VLAN poubelle
+vlan 999
+ name INUTILISE
+interface range fa0/21 - 24
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+! VLAN natif qui n'est pas le 1, DTP coupé
+interface g0/1
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport nonegotiate
+! Pas de CDP vers l'extérieur, SSH seulement
+interface g0/2
+ no cdp enable`},
+
+{id:'osi',c:'Théorie',t:'Modèles OSI et TCP/IP',k:'osi tcp ip couche layer pdu trame paquet segment encapsulation modele',
+tbl:[['OSI','TCP/IP','PDU','Exemples'],['7 Application','Application','Données','HTTP, DNS, DHCP'],['6 Présentation','Application','Données','Chiffrement, format'],['5 Session','Application','Données','Sessions'],['4 Transport','Transport','Segment','TCP, UDP, ports'],['3 Réseau','Internet','Paquet','IPv4, IPv6, routeur'],['2 Liaison','Accès réseau','Trame','Ethernet, MAC, switch'],['1 Physique','Accès réseau','Bits','Câbles, Wi-Fi']]},
+{id:'ports',c:'Théorie',t:'Ports et protocoles à connaître',k:'port tcp udp numero ftp ssh telnet smtp dns http https dhcp tftp snmp ntp syslog pop imap',
+tbl:[['Port','Protocole','Transport'],['20, 21','FTP','TCP'],['22','SSH','TCP'],['23','Telnet','TCP'],['25','SMTP','TCP'],['53','DNS','UDP et TCP'],['67, 68','DHCPv4','UDP'],['69','TFTP','UDP'],['80','HTTP','TCP'],['110','POP3','TCP'],['123','NTP','UDP'],['143','IMAP','TCP'],['161','SNMP','UDP'],['443','HTTPS','TCP'],['514','Syslog','UDP'],['546, 547','DHCPv6','UDP']]},
+{id:'tcp',c:'Théorie',t:'TCP ou UDP',k:'tcp udp three way handshake syn ack fiable fenetre',
+d:'TCP : connexion en trois temps (SYN, SYN-ACK, ACK), accusés de réception, retransmission, ordre, fenêtre. UDP : sans connexion, rapide, sans garantie (voix, vidéo, DNS, DHCP).'},
+{id:'cables',c:'Théorie',t:'Câbles et appareils',k:'cable droit croise crossover straight console rollover serie dce dte fibre auto mdix',
+tbl:[['Câble','Entre'],['Droit','PC ↔ switch, routeur ↔ switch'],['Croisé','Switch ↔ switch, PC ↔ PC, routeur ↔ PC (sans auto-MDIX)'],['Console (rollover)','Port console ↔ PC (terminal)'],['Série DCE/DTE','Routeur ↔ routeur (le DCE donne le clock rate)'],['Fibre','Longues distances, entre bâtiments']]},
+{id:'eth',c:'Théorie',t:'Ethernet et adresses MAC',k:'mac ethernet trame broadcast unicast multicast ffff oui csma',
+d:'48 bits : les 24 premiers sont l\'OUI du fabricant. Broadcast : FFFF.FFFF.FFFF. Multicast IPv4 : 01-00-5E-…, IPv6 : 33-33-…. Un switch apprend les MAC source et inonde quand il ne connaît pas la destination.'},
+{id:'wlan',c:'Théorie',t:'Sans-fil (WLAN)',k:'wifi wlan wlc ap ssid wpa2 wpa3 canal 802.11 capwap',
+d:'Points d\'accès autonomes ou gérés par un contrôleur (WLC, via CAPWAP). Canaux sans chevauchement en 2,4 GHz : 1, 6, 11. Sécurité : WPA2 ou WPA3 avec AES ; Entreprise = authentification par serveur RADIUS. Ne pas utiliser WEP.'},
+{id:'ensa',c:'Théorie',t:'Concepts ENSA : WAN, VPN, QoS, automatisation',k:'wan vpn ipsec gre qos sdn api rest json yaml ansible puppet chef cloud virtualisation',
+d:'<b>VPN</b> : site à site (IPsec, GRE sur IPsec) ou accès à distance. <b>QoS</b> : classer, marquer (DSCP, CoS), mettre en file ; la voix veut moins de 150 ms de délai. <b>SDN</b> : plan de contrôle centralisé dans un contrôleur, plan de données dans les équipements. <b>Automatisation</b> : API REST (GET, POST, PUT, DELETE), formats JSON, XML, YAML, outils Ansible, Puppet, Chef.'}
+];
+
+const SYM=[['Pas de ping','ping'],['Interface down','etat'],['err-disabled','errdis'],['PC en 169.254','nodhcp'],['VLAN ne passe pas le trunk','trunk'],['Pas de voisin OSPF','ospf'],['Pas d\'Internet (NAT)','nat'],['SSH refusé','ssh'],['Lenteur / CRC','lent']];
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/<[^>]+>/g,' ');
+const codeHTML=s=>s.split('\n').map(l=>{const i=l.indexOf('!');if(i<0)return esc(l);return esc(l.slice(0,i))+'<span class="c">'+esc(l.slice(i))+'</span>'}).join('\n');
+let cat='',openIds=new Set();
+
+function card(f,open){
+  const parts=[];
+  if(f.d)parts.push(`<p>${f.d}</p>`);
+  if(f.cfg)parts.push(`<div><h3>Configurer</h3><div class="code"><button type="button" class="cp" data-cp="${f.id}-cfg">Copier</button><pre id="${f.id}-cfg">${codeHTML(f.cfg)}</pre></div></div>`);
+  if(f.ver)parts.push(`<div><h3>Vérifier</h3><div class="code"><button type="button" class="cp" data-cp="${f.id}-ver">Copier</button><pre id="${f.id}-ver">${codeHTML(f.ver)}</pre></div></div>`);
+  if(f.tbl)parts.push(`<div class="tbl"><table><thead><tr>${f.tbl[0].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${f.tbl.slice(1).map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+  if(f.pb)parts.push(`<div><h3>Si ça ne marche pas</h3><ul class="pb">${f.pb.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul></div>`);
+  const short=f.d?f.d.replace(/<[^>]+>/g,'').split(/\. |: /)[0].replace(/\.$/,'').trim():'';
+  return `<details class="card" id="${f.id}"${open?' open':''}><summary><span class="st">${f.t}</span><span class="sc">${f.c}</span>${short?`<span class="sd">${esc(short)}</span>`:''}</summary><div class="body">${parts.join('')}</div></details>`;
+}
+function score(f,words){
+  const t=norm(f.t),k=norm(f.k),all=t+' '+k+' '+norm(f.d)+' '+norm(f.cfg)+' '+norm(f.ver)+' '+norm(JSON.stringify(f.pb||''))+' '+norm(JSON.stringify(f.tbl||''));
+  let s=0;for(const w of words){if(!all.includes(w))return 0;s+=(t.includes(w)?6:0)+(k.includes(w)?3:0)+1}return s;
+}
+function render(){
+  const q=norm($('#q').value).trim(),words=q.split(/\s+/).filter(Boolean);
+  $$('#cats button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===cat));
+  let html='';
+  if(words.length){
+    const hits=F.map(f=>[f,score(f,words)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+    html=hits.length?`<div class="cards">${hits.map(([f],i)=>card(f,i<2||openIds.has(f.id))).join('')}</div>`:`<div class="none">Rien pour « ${esc($('#q').value)} ». Essayez un mot plus court : vlan, ospf, nat, dhcp, acl, ping…</div>`;
+  }else{
+    (cat?[cat]:CATS).forEach(c=>{const fs=F.filter(f=>f.c===c);html+=`<h2>${c}</h2><div class="cards">${fs.map(f=>card(f,openIds.has(f.id))).join('')}</div>`});
+  }
+  $('#list').innerHTML=html;
+}
+$('#cats').innerHTML=`<div class="chips"><button type="button" data-cat="">Tout</button>${CATS.map(c=>`<button type="button" data-cat="${c}">${c}</button>`).join('')}</div>`;
+$('#sym').innerHTML=SYM.map(([l,id])=>`<button type="button" data-go="${id}">${esc(l)}</button>`).join('');
+
+function go(id){$('#q').value='';cat='';openIds.add(id);render();const el=document.getElementById(id);if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'})}}
+document.addEventListener('click',async e=>{
+  const c=e.target.closest('[data-cat]'),g=e.target.closest('[data-go]'),cp=e.target.closest('[data-cp]');
+  if(c){cat=c.dataset.cat;$('#q').value='';render()}
+  if(g)go(g.dataset.go);
+  if(cp){const t=document.getElementById(cp.dataset.cp).textContent;try{await navigator.clipboard.writeText(t+'\n');cp.textContent='Copié ✓'}catch(err){const r=document.createRange();r.selectNodeContents(document.getElementById(cp.dataset.cp));getSelection().removeAllRanges();getSelection().addRange(r);cp.textContent='Ctrl+C'}setTimeout(()=>cp.textContent='Copier',1600)}
+});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('card')){if(d.open)openIds.add(d.id);else openIds.delete(d.id)}},true);
+$('#q').addEventListener('input',render);
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(F.some(f=>f.id===h))go(h)});
+
+// ---- calculateur ----
+const isIP=s=>/^\d{1,3}(\.\d{1,3}){3}$/.test(s)&&s.split('.').every(n=>+n<=255);
+const toInt=ip=>ip.split('.').reduce((a,n)=>a*256+(+n),0);
+const toIP=n=>[24,16,8,0].map(b=>Math.floor(n/2**b)%256).join('.');
+function parse(s){
+  s=s.trim();let m=s.match(/^([\d.]+)\s*\/\s*(\d{1,2})$/),ip,p;
+  if(m){ip=m[1];p=+m[2]}else{m=s.split(/\s+/);if(m.length!==2)return null;ip=m[0];if(!isIP(m[1]))return null;const n=toInt(m[1]),inv=2**32-1-n;if(((inv+1)&inv)!==0)return null;p=32-Math.log2(inv+1)}
+  if(!isIP(ip)||p>32)return null;return{ip:toInt(ip),p};
+}
+function info(ip,p){const size=2**(32-p),net=Math.floor(ip/size)*size,bc=net+size-1;return{net,bc,size,mask:2**32-size,hosts:p>=31?(p===31?2:1):size-2}}
+function calc(){
+  const r=parse($('#cip').value),o=$('#cres');
+  if(!r){o.innerHTML='<dt>Erreur</dt><dd>Format : 192.168.10.77/26 ou 192.168.10.77 255.255.255.192</dd>';return}
+  const x=info(r.ip,r.p),f=+toIP(r.ip).split('.')[0];
+  const cls=f<128?'A':f<192?'B':f<224?'C':f<240?'D (multicast)':'E';
+  const priv=(f===10)||(f===172&&(toInt(toIP(r.ip))>>>20&15)===1)||(toIP(r.ip).startsWith('192.168.'));
+  const rows=[['Réseau',toIP(x.net)+'/'+r.p,1],['Masque',toIP(x.mask)],['Générique',toIP(2**32-1-x.mask)],['1re utilisable',r.p>=31?toIP(x.net):toIP(x.net+1)],['Dernière',r.p>=31?toIP(x.bc):toIP(x.bc-1)],['Broadcast',r.p>=31?'aucun':toIP(x.bc)],['Hôtes',String(x.hosts),1],['Classe',cls+(priv?', privée':', publique')]];
+  if(r.ip===x.net&&r.p<31)rows.push(['Note','C\'est l\'adresse du réseau, pas un hôte']);
+  if(r.ip===x.bc&&r.p<31)rows.push(['Note','C\'est le broadcast, pas un hôte']);
+  o.innerHTML=rows.map(([a,b,big])=>`<dt>${a}</dt><dd${big?' class="big"':''}>${esc(b)}</dd>`).join('');
+}
+function vlsm(){
+  const r=parse($('#vnet').value),t=$('#vres'),e=$('#verr');e.textContent='';
+  if(!r){t.innerHTML='';e.textContent='Réseau de départ invalide.';return}
+  const base=info(r.ip,r.p);
+  const needs=$('#vneed').value.split('\n').map(l=>l.trim()).filter(Boolean).map((l,i)=>{const m=l.match(/^(.*?)[:\s]\s*(\d+)$/);return m?{n:m[1].trim()||'Réseau '+(i+1),h:+m[2]}:{n:l,h:NaN}});
+  if(needs.some(x=>!(x.h>0))){e.textContent='Chaque ligne doit finir par un nombre d\'hôtes (ex. Admin:50).';}
+  const ok=needs.filter(x=>x.h>0).sort((a,b)=>b.h-a.h);let cur=base.net,rows=[];
+  for(const x of ok){let p=32;while(p>0&&2**(32-p)-2<x.h)p--;if(x.h<=2)p=30;const size=2**(32-p);cur=Math.ceil(cur/size)*size;
+    if(cur+size-1>base.bc){e.textContent='Pas assez de place dans '+$('#vnet').value.trim()+' à partir de « '+x.n+' ».';break}
+    rows.push([x.n,x.h,toIP(cur)+'/'+p,toIP(cur+1)+' à '+toIP(cur+size-2),toIP(cur+size-1)]);cur+=size}
+  t.innerHTML='<tr><th>Nom</th><th>Hôtes</th><th>Réseau</th><th>Plage</th><th>Broadcast</th></tr>'+rows.map(r=>'<tr>'+r.map(c=>`<td>${esc(c)}</td>`).join('')+'</tr>').join('');
+}
+$('#cip').addEventListener('input',calc);$('#vnet').addEventListener('input',vlsm);$('#vneed').addEventListener('input',vlsm);
+$$('[data-tab]').forEach(b=>b.addEventListener('click',()=>{$$('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#t-ip').hidden=b.dataset.tab!=='ip';$('#t-vlsm').hidden=b.dataset.tab!=='vlsm'}));
+if(matchMedia('(max-width:860px)').matches)$('#calc').open=false;
+calc();vlsm();render();
+const h=location.hash.slice(1);if(F.some(f=>f.id===h))go(h);
+}
+</script>
